@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const test = require('node:test');
+const expectedTraceHash = '3cf4a4c3';
 
 class Element {
   constructor(tag = 'div') {
@@ -71,12 +72,12 @@ test('manual stepping starts once and reset starts a distinct replay', () => {
   const r = replay();
   for (let i = 0; i < 8; i++) r.click('step');
   assert.deepEqual(r.counts(), [1, 1]);
-  const hash = r.ids.trace.getAttribute('data-final-hash');
+  assert.equal(r.ids.trace.getAttribute('data-final-hash'), expectedTraceHash);
   r.click('reset');
   assert.equal(r.ids.trace.getAttribute('data-final-hash'), undefined);
   r.jump(8);
   assert.deepEqual(r.counts(), [2, 2]);
-  assert.equal(r.ids.trace.getAttribute('data-final-hash'), hash);
+  assert.equal(r.ids.trace.getAttribute('data-final-hash'), expectedTraceHash);
 });
 
 test('timer and reduced-motion runs agree; Run again counts a new replay', () => {
@@ -84,10 +85,11 @@ test('timer and reduced-motion runs agree; Run again counts a new replay', () =>
   timed.click('run');
   for (let i = 0; i < 7; i++) timed.tick();
   assert.deepEqual(timed.counts(), [1, 1]);
+  assert.equal(timed.ids.trace.getAttribute('data-final-hash'), expectedTraceHash);
   const reduced = replay(true);
   reduced.click('run');
   assert.deepEqual(reduced.counts(), [1, 1]);
-  assert.equal(reduced.ids.trace.getAttribute('data-final-hash'), timed.ids.trace.getAttribute('data-final-hash'));
+  assert.equal(reduced.ids.trace.getAttribute('data-final-hash'), expectedTraceHash);
   reduced.click('run');
   assert.deepEqual(reduced.counts(), [2, 2]);
 });
