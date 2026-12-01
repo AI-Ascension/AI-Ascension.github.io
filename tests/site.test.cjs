@@ -23,6 +23,11 @@ test('entry-page local links and fragments resolve', () => {
       const target = match[1];
       if (/^(?:[a-z]+:|\/\/)/i.test(target)) continue;
       const [pathname, fragment] = target.split('#');
+      if (file === '404.html' && pathname) {
+        const fromRoot = new URL(target, 'https://site.test/404.html');
+        const fromNestedRoute = new URL(target, 'https://site.test/missing/deep-page/');
+        assert.equal(fromNestedRoute.href, fromRoot.href, `${file}: ${target} resolves differently from a nested missing page`);
+      }
       const resolved = path.join(root, pathname || file);
       assert.ok(fs.existsSync(resolved), `${file}: missing ${target}`);
       if (fragment && resolved.endsWith('.html')) {
